@@ -1,1 +1,16 @@
-project: { type: website }
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "Critical Mapping-Maynooth University workshop"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+
+format:
+  html:
+    theme: yeti
+    toc: true
+    page-layout: full

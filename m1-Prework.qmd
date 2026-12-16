@@ -1,0 +1,22 @@
+---
+title: "Module 1: pre-work"
+editor: source
+---
+
+So that we can maximize time during the three day workshop, there is required pre-work that provides a background on geospatial tools and situates GIScience in disciplinary and historical context.
+
+## Things to watch
+
+* [ESRI's definition of GIS](https://www.youtube.com/watch?v=WpoSofhf9Y0){target="_new"}
+
+## Things to read
+
+* Chapters 1-3 of [Mapping, Society and Technology](https://open.lib.umn.edu/mapping/){target="_new"}, edited by Steven Manson
+* Pavlovskaya, M. (2018). Critical GIS as a tool for social transformation. Canadian Geographer / Le Géographe Canadien, 62(1), 40–54. [https://doi.org/10.1111/cag.12438](https://doi.org/10.1111/cag.12438){target="_new"} (also available on Zotero)
+
+## Things to do
+
+* **Install QGIS on your own computer.** QGIS is an open source desktop GIS system similar to ESRI's ArcGIS Pro. It has versions for Windows, Macs, or Linux. If your computer has technical limitations, it's not essential, but we will be using it for this pre-work and during the workshop.
+  * [Download the software here](https://qgis.org/download/)
+* **Get set up with an ESRI account.** ESRI is the largest geospatial software corporation in the world, and their ArcGIS Online platform is widely used. You can create an account for free, but many useful features require an institutional license, which Maynooth has. You should receive an email from someone at Maynooth with information about how to set up your account.
+  *  [Link for ArcGIS online](https://www.arcgis.com/index.html)
