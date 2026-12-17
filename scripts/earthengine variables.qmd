@@ -1,0 +1,268 @@
+---
+title: "Ireland climate, vegetation and land cover: Earth Engine exports"
+date: today
+format:
+  html:
+    toc: true
+    code-fold: show
+    embed-resources: true
+jupyter: python3
+execute:
+  warning: false
+---
+ 
+## Overview
+ 
+This notebook builds, in Google Earth Engine (GEE):
+ 
+1. **ERA5-Land monthly climatologies** (mean temperature, dewpoint, precipitation) for two decades, 1961–1970 and 2016–2025, in °C and mm.
+2. **MODIS NDVI** for 2016–2025, quality-masked, as a growing-season (May–Sep) mean, an all-year mean, and a count of valid growing-season observations.
+3. **ESA WorldCover 2021**, aggregated from 10 m to 100 m by majority class.
+ 
+Rasters are exported to Google Drive as GeoTIFFs in Irish Transverse Mercator (EPSG:2157). `02_analysis.qmd` reads them in R.
+ 
+::: {.callout-important}
+## Before you render
+ 
+* Run `ee.Authenticate()` **once** in the Positron Python console. It is interactive and cannot run during `quarto render`. Credentials are cached afterwards.
+* Set your Cloud project in an environment variable called `EE_PROJECT` (a Windows user environment variable works). Restart Positron afterwards.
+* Exports are **off** by default (`RUN_EXPORTS = False`), so rendering never launches Drive tasks by accident.
+:::
+ 
+## Setup
+ 
+```{python}
+#| label: parameters
+import os
+import ee
+ 
+# ---- Parameters you may want to change -------------------------------
+RUN_EXPORTS   = False               # True = actually start Drive export tasks
+INCLUDE_NI    = False               # True = extend the box east to cover Northern Ireland
+DRIVE_FOLDER  = "Ireland_GEE_Exports"
+CRS           = "EPSG:2157"         # Irish Transverse Mercator
+ 
+PERIOD_A      = (1961, 1970)
+PERIOD_B      = (2016, 2025)
+GS_MONTHS     = (5, 9)              # growing season, inclusive (May-Sep)
+ 
+ERA5_SCALE    = 11132               # native ERA5-Land resolution (~0.1 degree)
+NDVI_SCALE    = 1000                # native MOD13A2 resolution
+LC_SCALE      = 100                 # WorldCover aggregated to 100 m
+# -----------------------------------------------------------------------
+ 
+#ee.Authenticate(
+#    force=True,
+#    scopes=[
+#        "https://www.googleapis.com/auth/earthengine",
+#        "https://www.googleapis.com/auth/drive",
+#    ]
+#)
+PROJECT = os.environ.get("EE_PROJECT")
+if not PROJECT:
+    raise RuntimeError(
+        "Environment variable EE_PROJECT is not set. Set it to your Google "
+        "Cloud project ID and restart Positron."
+    )
+ 
+try:
+    ee.Initialize(project=PROJECT)
+except Exception as err:
+    raise RuntimeError(
+        "Earth Engine initialisation failed. Run ee.Authenticate() once in "
+        "the Positron console, then render again."
+    ) from err
+ 
+east = -5.4 if INCLUDE_NI else -5.9
+ireland = ee.Geometry.Rectangle([-10.7, 51.35, east, 55.45], geodesic=False)
+print(f"Initialised EE project: {PROJECT}")
+print(f"Study box: west -10.7, south 51.35, east {east}, north 55.45")
+
+import ee
+
+
+```
+ 
+## 1. ERA5-Land monthly climatologies
+ 
+For each calendar month, average that month across the ten years. Units are converted at the same time: Kelvin to °C, metres to millimetres.
+ 
+Band names come out as `01_tmean_c`, `01_dewpoint_c`, `01_precip_mm`, then `02_...` and so on.
+ 
+```{python}
+#| label: era5
+ERA5_BANDS = [
+    "temperature_2m",
+    "dewpoint_temperature_2m",
+    "total_precipitation_sum",
+]
+ 
+era5 = (
+    ee.ImageCollection("ECMWF/ERA5_LAND/MONTHLY_AGGR")
+    .select(ERA5_BANDS)
+)
+ 
+def era5_monthly_climatology(start_year, end_year):
+    """12 months x 3 variables = 36-band image, in degC and mm."""
+    # filterDate's end is exclusive, so go to 1 Jan of the following year
+    subset = era5.filterDate(f"{start_year}-01-01", f"{end_year + 1}-01-01")
+ 
+    def one_month(m):
+        m = ee.Number(m)
+        mean_img = subset.filter(ee.Filter.calendarRange(m, m, "month")).mean()
+        tmean = mean_img.select("temperature_2m").subtract(273.15).rename("tmean_c")
+        dewpt = mean_img.select("dewpoint_temperature_2m").subtract(273.15).rename("dewpoint_c")
+        precip = mean_img.select("total_precipitation_sum").multiply(1000).rename("precip_mm")
+        # system:index becomes the band-name prefix after toBands()
+        return (
+            tmean.addBands(dewpt).addBands(precip)
+            .set("system:index", m.format("%02d"))
+        )
+ 
+    months = ee.List.sequence(1, 12)
+    return ee.ImageCollection.fromImages(months.map(one_month)).toBands().toFloat()
+ 
+era5_a = era5_monthly_climatology(*PERIOD_A)
+era5_b = era5_monthly_climatology(*PERIOD_B)
+ 
+print(era5_a.bandNames().slice(0, 6).getInfo(), "...")
+```
+ 
+### Unit sanity check
+ 
+Catches the classic mistake of exporting Kelvin or metres. For Ireland, annual mean temperature should be roughly 8–11 °C and annual precipitation roughly 700–1,800 mm.
+ 
+```{python}
+#| label: era5-check
+def regional_means(img, scale):
+    return img.reduceRegion(
+        reducer=ee.Reducer.mean(),
+        geometry=ireland,
+        scale=scale,
+        bestEffort=True,
+        maxPixels=1e9,
+    ).getInfo()
+ 
+for label, img in [("%d-%d" % PERIOD_A, era5_a), ("%d-%d" % PERIOD_B, era5_b)]:
+    s = regional_means(img, ERA5_SCALE)
+    t_vals = [v for k, v in s.items() if k.endswith("tmean_c") and v is not None]
+    p_vals = [v for k, v in s.items() if k.endswith("precip_mm") and v is not None]
+    annual_t = sum(t_vals) / len(t_vals)
+    annual_p = sum(p_vals)
+    print(f"{label}: mean temp {annual_t:5.1f} degC | annual precip {annual_p:6.0f} mm "
+          f"| July temp {s['07_tmean_c']:.1f} degC")
+    assert 3 < annual_t < 15, "Temperature outside plausible range: check units"
+    assert 300 < annual_p < 3000, "Precipitation outside plausible range: check units"
+```
+ 
+## 2. MODIS NDVI (quality-masked)
+ 
+MOD13A2 composites are 16-day and 1 km. Cloud is frequent in Ireland, so pixels are masked with `SummaryQA` (0 = good, 1 = marginal; clouds and snow dropped). The `system:time_start` property is carried through because the calendar filter depends on it.
+ 
+```{python}
+#| label: ndvi
+ndvi_start = f"{PERIOD_B[0]}-01-01"
+ndvi_end   = f"{PERIOD_B[1] + 1}-01-01"
+ 
+def mask_and_scale(img):
+    qa = img.select("SummaryQA")
+    return (
+        img.select("NDVI")
+        .updateMask(qa.lte(1))
+        .multiply(0.0001)
+        .copyProperties(img, ["system:time_start"])
+    )
+ 
+modis = (
+    ee.ImageCollection("MODIS/061/MOD13A2")
+    .filterDate(ndvi_start, ndvi_end)
+    .filterBounds(ireland)
+)
+ 
+ndvi_all = modis.map(mask_and_scale)
+ndvi_gs  = modis.filter(ee.Filter.calendarRange(GS_MONTHS[0], GS_MONTHS[1], "month")).map(mask_and_scale)
+ 
+ndvi_img = (
+    ndvi_gs.mean().rename("ndvi_gs_mean")
+    .addBands(ndvi_gs.count().rename("ndvi_gs_n"))
+    .addBands(ndvi_all.mean().rename("ndvi_annual_mean"))
+    .toFloat()
+)
+ 
+print(ndvi_img.bandNames().getInfo())
+```
+ 
+## 3. ESA WorldCover 2021, majority class at 100 m
+ 
+Plain nearest-neighbour resampling would pick one arbitrary 10 m pixel per 100 m cell. `reduceResolution` with `mode` assigns the most common class instead.
+ 
+```{python}
+#| label: landcover
+worldcover = (
+    ee.ImageCollection("ESA/WorldCover/v200")
+    .first()
+    .select("Map")
+)
+ 
+landcover_100 = (
+    worldcover
+    .reduceResolution(reducer=ee.Reducer.mode(), maxPixels=1024)
+    .reproject(crs=CRS, scale=LC_SCALE)
+)
+```
+ 
+## 4. Exports
+ 
+With `RUN_EXPORTS = False` this prints a dry-run list and starts nothing.
+ 
+```{python}
+#| label: exports
+
+RUN_EXPORTS = True
+
+def export_to_drive(image, description, scale):
+    task = ee.batch.Export.image.toDrive(
+        image=image,
+        description=description,
+        folder="Ireland_GEE_Exports",
+        region=ireland,
+        scale=scale,
+        crs="EPSG:2157", # ITM (matches Tailte Éireann shapefiles)
+        maxPixels=1e13
+    )
+    task.start()
+    print(f"Started export task: {description}")
+    return task
+ 
+a0, a1 = PERIOD_A
+b0, b1 = PERIOD_B
+ 
+tasks = [
+    export_to_drive(era5_a,        f"ERA5_Ireland_{a0}_{a1}_monthly", ERA5_SCALE),
+    export_to_drive(era5_b,        f"ERA5_Ireland_{b0}_{b1}_monthly", ERA5_SCALE),
+    export_to_drive(ndvi_img,      f"MODIS_NDVI_Ireland_{b0}_{b1}",   NDVI_SCALE),
+    export_to_drive(landcover_100, "WorldCover_Ireland_2021_100m",    LC_SCALE),
+]
+```
+ 
+### Task status
+ 
+Shows the most recent Earth Engine tasks. You can also watch them in the Code Editor's Tasks tab.
+ 
+```{python}
+#| label: task-status
+for t in ee.batch.Task.list()[:8]:
+    s = t.status()
+    print(f"{s.get('state', '?'):<10} {s.get('description', '')}")
+```
+ 
+When tasks show `COMPLETED`, download the GeoTIFFs from Drive into a folder **outside Dropbox** (for example `data/gee/` in a project that isn't synced) and continue in `02_analysis.qmd`.
+ 
+## Method notes and limits
+ 
+* **ERA5-Land is about 11 km.** Ireland is roughly 48 × 41 cells, with blocky land-only coastlines. It is suited to regional trends, not electoral-division detail, and resampling to ITM adds no information.
+* **1961–1970 is a weak baseline for a reanalysis.** Fewer observations were assimilated before about 1979, and ERA5-Land precipitation is model-derived with known orographic biases. Where possible, treat Met Éireann's gridded observations as the reference and ERA5-Land as a cross-check.
+* **Dewpoint** is exported as a humidity proxy. Relative humidity is derived from it in the R notebook.
+* **WorldCover is a single 2021 snapshot**, so it describes present land cover rather than change.
+* **Dataset IDs** (`ECMWF/ERA5_LAND/MONTHLY_AGGR`, `MODIS/061/MOD13A2`, `ESA/WorldCover/v200`) are current as far as I know; confirm them in the GEE catalog if a call fails.
+ 

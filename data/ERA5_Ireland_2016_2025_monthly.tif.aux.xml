@@ -1,0 +1,392 @@
+<PAMDataset>
+  <PAMRasterBand band="1">
+    <Description>01_tmean_c</Description>
+    <Histograms>
+      <HistItem>
+        <HistMin>3.763223970504034</HistMin>
+        <HistMax>7.794401800064813</HistMax>
+        <BucketCount>105</BucketCount>
+        <IncludeOutOfRange>0</IncludeOutOfRange>
+        <Approximate>0</Approximate>
+        <HistCounts>1|0|2|0|1|1|1|1|1|0|2|0|5|3|1|3|6|5|6|2|10|11|10|5|15|13|19|17|12|15|21|14|25|20|18|29|15|24|19|15|17|22|11|18|12|16|14|9|12|6|5|7|5|8|11|9|6|7|9|4|8|7|4|4|4|3|4|6|2|1|1|7|3|3|3|6|2|0|3|2|4|2|3|2|2|1|2|3|2|1|1|3|1|1|1|0|0|0|1|0|0|0|0|0|2</HistCounts>
+      </HistItem>
+    </Histograms>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">3.7822389602661</MDI>
+      <MDI key="STATISTICS_MAXIMUM">7.7753868103027</MDI>
+      <MDI key="STATISTICS_MEAN">5.3734421012335</MDI>
+      <MDI key="STATISTICS_STDDEV">0.68469953857633</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="2">
+    <Description>01_dewpoint_c</Description>
+    <Histograms>
+      <HistItem>
+        <HistMin>1.913746029138565</HistMin>
+        <HistMax>4.975537151098251</HistMax>
+        <BucketCount>112</BucketCount>
+        <IncludeOutOfRange>0</IncludeOutOfRange>
+        <Approximate>0</Approximate>
+        <HistCounts>2|1|1|0|1|1|0|0|0|0|1|1|1|0|2|0|2|0|3|3|1|4|5|5|8|4|6|10|6|8|9|11|11|11|15|11|11|14|16|9|17|15|21|19|16|16|20|15|18|14|10|19|17|22|12|15|13|11|10|9|12|9|8|10|10|7|10|11|8|7|6|6|4|5|7|3|4|5|0|4|6|1|1|0|2|4|5|1|1|4|2|1|3|0|0|1|2|2|0|1|0|2|0|0|2|0|0|0|0|0|0|1</HistCounts>
+      </HistItem>
+    </Histograms>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">1.9272937774658</MDI>
+      <MDI key="STATISTICS_MAXIMUM">4.961989402771</MDI>
+      <MDI key="STATISTICS_MEAN">3.2811594543303</MDI>
+      <MDI key="STATISTICS_STDDEV">0.48644689822432</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="3">
+    <Description>01_precip_mm</Description>
+    <Histograms>
+      <HistItem>
+        <HistMin>59.08811852366654</HistMin>
+        <HistMax>169.2680292424467</HistMax>
+        <BucketCount>97</BucketCount>
+        <IncludeOutOfRange>0</IncludeOutOfRange>
+        <Approximate>0</Approximate>
+        <HistCounts>4|2|5|7|10|12|14|21|23|25|15|19|15|17|18|14|16|21|20|18|15|17|16|13|14|14|17|16|11|9|14|14|13|6|15|15|8|5|7|11|4|12|5|9|6|4|3|5|6|3|3|4|6|7|3|3|1|1|2|4|6|2|1|4|2|1|0|3|2|1|2|2|2|2|0|0|3|1|0|5|1|0|0|1|0|0|0|0|1|1|0|0|0|0|0|0|1</HistCounts>
+      </HistItem>
+    </Histograms>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">59.650260925293</MDI>
+      <MDI key="STATISTICS_MAXIMUM">168.70588684082</MDI>
+      <MDI key="STATISTICS_MEAN">89.421090589571</MDI>
+      <MDI key="STATISTICS_STDDEV">20.267009807149</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="4">
+    <Description>02_tmean_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">4.3557391166687</MDI>
+      <MDI key="STATISTICS_MAXIMUM">8.1181211471558</MDI>
+      <MDI key="STATISTICS_MEAN">6.0496964909782</MDI>
+      <MDI key="STATISTICS_STDDEV">0.64407983174206</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="5">
+    <Description>02_dewpoint_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">1.7931419610977</MDI>
+      <MDI key="STATISTICS_MAXIMUM">4.8598122596741</MDI>
+      <MDI key="STATISTICS_MEAN">3.2639211867874</MDI>
+      <MDI key="STATISTICS_STDDEV">0.52898521148726</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="6">
+    <Description>02_precip_mm</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">65.303855895996</MDI>
+      <MDI key="STATISTICS_MAXIMUM">175.98843383789</MDI>
+      <MDI key="STATISTICS_MEAN">101.59457292151</MDI>
+      <MDI key="STATISTICS_STDDEV">21.211792857119</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="7">
+    <Description>03_tmean_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">5.2117609977722</MDI>
+      <MDI key="STATISTICS_MAXIMUM">8.1457853317261</MDI>
+      <MDI key="STATISTICS_MEAN">6.6422282567633</MDI>
+      <MDI key="STATISTICS_STDDEV">0.48114110987596</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="8">
+    <Description>03_dewpoint_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">2.2922792434692</MDI>
+      <MDI key="STATISTICS_MAXIMUM">4.8054885864258</MDI>
+      <MDI key="STATISTICS_MEAN">3.5661382538632</MDI>
+      <MDI key="STATISTICS_STDDEV">0.39174178534269</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="9">
+    <Description>03_precip_mm</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">68.20100402832</MDI>
+      <MDI key="STATISTICS_MAXIMUM">142.20909118652</MDI>
+      <MDI key="STATISTICS_MEAN">93.364874225006</MDI>
+      <MDI key="STATISTICS_STDDEV">14.937862048826</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="10">
+    <Description>04_tmean_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">6.9846658706665</MDI>
+      <MDI key="STATISTICS_MAXIMUM">9.7503051757812</MDI>
+      <MDI key="STATISTICS_MEAN">8.5274756441382</MDI>
+      <MDI key="STATISTICS_STDDEV">0.47885898858513</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="11">
+    <Description>04_dewpoint_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">3.3951437473297</MDI>
+      <MDI key="STATISTICS_MAXIMUM">6.0032081604004</MDI>
+      <MDI key="STATISTICS_MEAN">4.7651579723134</MDI>
+      <MDI key="STATISTICS_STDDEV">0.41015017945219</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="12">
+    <Description>04_precip_mm</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">58.279144287109</MDI>
+      <MDI key="STATISTICS_MAXIMUM">96.045547485352</MDI>
+      <MDI key="STATISTICS_MEAN">74.222735249524</MDI>
+      <MDI key="STATISTICS_STDDEV">6.7981928675533</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="13">
+    <Description>05_tmean_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">10.033465385437</MDI>
+      <MDI key="STATISTICS_MAXIMUM">12.516221046448</MDI>
+      <MDI key="STATISTICS_MEAN">11.726597553483</MDI>
+      <MDI key="STATISTICS_STDDEV">0.44988129570553</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="14">
+    <Description>05_dewpoint_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">6.3563694953918</MDI>
+      <MDI key="STATISTICS_MAXIMUM">8.7070112228394</MDI>
+      <MDI key="STATISTICS_MEAN">7.6121915762645</MDI>
+      <MDI key="STATISTICS_STDDEV">0.36312731875399</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="15">
+    <Description>05_precip_mm</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">52.228706359863</MDI>
+      <MDI key="STATISTICS_MAXIMUM">94.078887939453</MDI>
+      <MDI key="STATISTICS_MEAN">70.9022561408</MDI>
+      <MDI key="STATISTICS_STDDEV">8.1240743186047</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="16">
+    <Description>06_tmean_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">12.353647232056</MDI>
+      <MDI key="STATISTICS_MAXIMUM">14.772765159607</MDI>
+      <MDI key="STATISTICS_MEAN">14.019642392969</MDI>
+      <MDI key="STATISTICS_STDDEV">0.48424147867944</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="17">
+    <Description>06_dewpoint_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">8.8737592697144</MDI>
+      <MDI key="STATISTICS_MAXIMUM">10.881513595581</MDI>
+      <MDI key="STATISTICS_MEAN">10.009589716201</MDI>
+      <MDI key="STATISTICS_STDDEV">0.28824069581775</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="18">
+    <Description>06_precip_mm</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">54.591743469238</MDI>
+      <MDI key="STATISTICS_MAXIMUM">121.59136199951</MDI>
+      <MDI key="STATISTICS_MEAN">84.763643099523</MDI>
+      <MDI key="STATISTICS_STDDEV">13.505153816475</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="19">
+    <Description>07_tmean_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">13.546394348145</MDI>
+      <MDI key="STATISTICS_MAXIMUM">16.297971725464</MDI>
+      <MDI key="STATISTICS_MEAN">15.277484938612</MDI>
+      <MDI key="STATISTICS_STDDEV">0.5670172953206</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="20">
+    <Description>07_dewpoint_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">10.529430389404</MDI>
+      <MDI key="STATISTICS_MAXIMUM">12.563205718994</MDI>
+      <MDI key="STATISTICS_MEAN">11.629959355717</MDI>
+      <MDI key="STATISTICS_STDDEV">0.32886091182037</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="21">
+    <Description>07_precip_mm</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">59.631565093994</MDI>
+      <MDI key="STATISTICS_MAXIMUM">131.23773193359</MDI>
+      <MDI key="STATISTICS_MEAN">88.22914693219</MDI>
+      <MDI key="STATISTICS_STDDEV">15.209438214318</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="22">
+    <Description>08_tmean_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">13.794587135315</MDI>
+      <MDI key="STATISTICS_MAXIMUM">16.164083480835</MDI>
+      <MDI key="STATISTICS_MEAN">15.167584609705</MDI>
+      <MDI key="STATISTICS_STDDEV">0.46114937075949</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="23">
+    <Description>08_dewpoint_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">10.590723991394</MDI>
+      <MDI key="STATISTICS_MAXIMUM">12.886058807373</MDI>
+      <MDI key="STATISTICS_MEAN">11.833415585993</MDI>
+      <MDI key="STATISTICS_STDDEV">0.33028533930352</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="24">
+    <Description>08_precip_mm</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">70.736686706543</MDI>
+      <MDI key="STATISTICS_MAXIMUM">163.39051818848</MDI>
+      <MDI key="STATISTICS_MEAN">104.40932767087</MDI>
+      <MDI key="STATISTICS_STDDEV">21.036340170594</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="25">
+    <Description>09_tmean_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">11.955840110779</MDI>
+      <MDI key="STATISTICS_MAXIMUM">14.595827102661</MDI>
+      <MDI key="STATISTICS_MEAN">13.324619277808</MDI>
+      <MDI key="STATISTICS_STDDEV">0.44644487194232</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="26">
+    <Description>09_dewpoint_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">9.1552438735962</MDI>
+      <MDI key="STATISTICS_MAXIMUM">11.354071617126</MDI>
+      <MDI key="STATISTICS_MEAN">10.308797263539</MDI>
+      <MDI key="STATISTICS_STDDEV">0.35695956274235</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="27">
+    <Description>09_precip_mm</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">81.524063110352</MDI>
+      <MDI key="STATISTICS_MAXIMUM">155.37362670898</MDI>
+      <MDI key="STATISTICS_MEAN">99.618945476067</MDI>
+      <MDI key="STATISTICS_STDDEV">13.291449753771</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="28">
+    <Description>10_tmean_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">9.3170518875122</MDI>
+      <MDI key="STATISTICS_MAXIMUM">12.383887290955</MDI>
+      <MDI key="STATISTICS_MEAN">10.753381372023</MDI>
+      <MDI key="STATISTICS_STDDEV">0.51545351964236</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="29">
+    <Description>10_dewpoint_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">6.8846883773804</MDI>
+      <MDI key="STATISTICS_MAXIMUM">9.357421875</MDI>
+      <MDI key="STATISTICS_MEAN">8.1072208695825</MDI>
+      <MDI key="STATISTICS_STDDEV">0.39695365278992</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="30">
+    <Description>10_precip_mm</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">76.957054138184</MDI>
+      <MDI key="STATISTICS_MAXIMUM">196.98701477051</MDI>
+      <MDI key="STATISTICS_MEAN">113.97306344233</MDI>
+      <MDI key="STATISTICS_STDDEV">21.831970301644</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="31">
+    <Description>11_tmean_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">6.1549558639526</MDI>
+      <MDI key="STATISTICS_MAXIMUM">9.8340702056885</MDI>
+      <MDI key="STATISTICS_MEAN">7.6861113836762</MDI>
+      <MDI key="STATISTICS_STDDEV">0.65359221826821</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="32">
+    <Description>11_dewpoint_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">4.1971278190613</MDI>
+      <MDI key="STATISTICS_MAXIMUM">6.9586219787598</MDI>
+      <MDI key="STATISTICS_MEAN">5.5442941346358</MDI>
+      <MDI key="STATISTICS_STDDEV">0.44844913715762</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="33">
+    <Description>11_precip_mm</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">72.922225952148</MDI>
+      <MDI key="STATISTICS_MAXIMUM">179.73226928711</MDI>
+      <MDI key="STATISTICS_MEAN">98.515209976622</MDI>
+      <MDI key="STATISTICS_STDDEV">21.175107097208</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="34">
+    <Description>12_tmean_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">4.8337125778198</MDI>
+      <MDI key="STATISTICS_MAXIMUM">8.7862730026245</MDI>
+      <MDI key="STATISTICS_MEAN">6.4004931127798</MDI>
+      <MDI key="STATISTICS_STDDEV">0.70145771740491</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="35">
+    <Description>12_dewpoint_c</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">3.2584791183472</MDI>
+      <MDI key="STATISTICS_MAXIMUM">6.0584783554077</MDI>
+      <MDI key="STATISTICS_MEAN">4.5191684872043</MDI>
+      <MDI key="STATISTICS_STDDEV">0.45144462244119</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="36">
+    <Description>12_precip_mm</Description>
+    <Metadata>
+      <MDI key="STATISTICS_MINIMUM">75.980606079102</MDI>
+      <MDI key="STATISTICS_MAXIMUM">200.92864990234</MDI>
+      <MDI key="STATISTICS_MEAN">106.75574292871</MDI>
+      <MDI key="STATISTICS_STDDEV">21.755006708573</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">52.3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+</PAMDataset>

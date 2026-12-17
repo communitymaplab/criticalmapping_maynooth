@@ -1,0 +1,317 @@
+---
+title: "Workshop data download"
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+# Install packages if needed
+#install.packages("csodata")
+
+library(csodata)
+library(sf)
+library(dplyr)
+library(arcgis)
+library(tidyverse)
+library(tmap)
+```
+
+# Boundaries
+
+```{r}
+cty_layers<-"https://services-eu1.arcgis.com/FH5XCsx8rYXqnjF5/arcgis/rest/services/Counties___OSi_National_Statutory_Boundaries/FeatureServer/0"
+
+ireland_cty<-arc_open(cty_layers) %>%
+  arc_select() %>%
+  mutate(cty=tolower(COUNTY))
+
+st_write(ireland_cty,"data/ireland_cty.gpkg")
+
+ireland_pov<-ireland_cty %>%
+  inner_join(inc_df)
+
+tm_shape(ireland_pov)+
+  tm_polygons("inc_22",style="jenks")
+```
+
+```{r}
+ireland_ed<-cso_get_geo("elec_div",cache=TRUE)%>%
+  rename(ed_id=code)
+
+st_write(ireland_ed,"data/ireland_electdist.gpkg")
+```
+
+# Census data
+
+Search CSO data
+
+```{r}
+# 1. Search the CSO Table of Contents for Census tables
+toc <- cso_get_toc()
+census_tables <- toc %>%
+  filter(grepl("Census 2022|Population", title, ignore.case = TRUE))
+
+inc_tables <- toc %>%
+  filter(grepl("Income", title, ignore.case = TRUE))
+
+# 2. Download a table by its PxStat ID (e.g., F1001 for Census 2022 Population)
+# Replace "F1001" with any table code from your TOC search
+inc_df <- cso_get_data("GPIIA01",include_ids=T) %>%
+  mutate(ed_id=str_to_upper(str_remove_all(Electoral.Division.id, "-"))) %>%
+  filter(Statistic=="Median Gross Household Income")
+
+# Inspect column names, metadata, and geographic identifier codes
+cso_disp_meta("F1001")
+head(cso_df)
+
+```
+
+Read in SAPS data and create derived variables.
+
+```{r}
+saps_ed<-read_csv("data/SAPS_2022_CSOED3270923.csv")
+
+library(dplyr)
+
+# From Gemini
+# Helper function: calculates an interpolated median from grouped frequency counts
+# Used for median age, median household size, and median age of housing stock
+calc_grouped_median <- function(counts, lower, upper) {
+  counts <- ifelse(is.na(counts), 0, counts)
+  total <- sum(counts)
+  if (total == 0) return(NA_real_)
+  cum_counts <- cumsum(counts)
+  idx <- which(cum_counts >= total / 2)[1]
+  prev_cum <- if (idx == 1) 0 else cum_counts[idx - 1]
+  width <- upper[idx] - lower[idx]
+  lower[idx] + ((total / 2 - prev_cum) / counts[idx]) * width
+}
+
+# Assuming your dataframe is named `saps_ed`
+saps_derived <- saps_ed %>%
+  rowwise() %>%
+  mutate(
+    # ------------------------------------------------------------------
+    # 1. MEDIAN AGE (Theme 1, Table 1)
+    # Single-year ages 0-19 (width = 1), 5-year bands 20-84 (width = 5),
+    # and 85+ (top-coded interval approximated as 85-95)
+    # ------------------------------------------------------------------
+    median_age = calc_grouped_median(
+      counts = c(
+        T1_1AGE0T,  T1_1AGE1T,  T1_1AGE2T,  T1_1AGE3T,  T1_1AGE4T,
+        T1_1AGE5T,  T1_1AGE6T,  T1_1AGE7T,  T1_1AGE8T,  T1_1AGE9T,
+        T1_1AGE10T, T1_1AGE11T, T1_1AGE12T, T1_1AGE13T, T1_1AGE14T,
+        T1_1AGE15T, T1_1AGE16T, T1_1AGE17T, T1_1AGE18T, T1_1AGE19T,
+        T1_1AGE20_24T, T1_1AGE25_29T, T1_1AGE30_34T, T1_1AGE35_39T,
+        T1_1AGE40_44T, T1_1AGE45_49T, T1_1AGE50_54T, T1_1AGE55_59T,
+        T1_1AGE60_64T, T1_1AGE65_69T, T1_1AGE70_74T, T1_1AGE75_79T,
+        T1_1AGE80_84T, T1_1AGEGE_85T
+      ),
+      lower = c(0:19, seq(20, 80, by = 5), 85),
+      upper = c(1:20, seq(25, 85, by = 5), 95)
+    ),
+
+    # ------------------------------------------------------------------
+    # 2. MEDIAN HOUSEHOLD SIZE (Theme 5, Table 2)
+    # No. of private households by size: 1 to 7 persons, and 8+ persons
+    # ------------------------------------------------------------------
+    median_hh_size = calc_grouped_median(
+      counts = c(
+        T5_2_1PH, T5_2_2PH, T5_2_3PH, T5_2_4PH,
+        T5_2_5PH, T5_2_6PH, T5_2_7PH, T5_2_GE8PH
+      ),
+      lower = c(1, 2, 3, 4, 5, 6, 7, 8),
+      upper = c(2, 3, 4, 5, 6, 7, 8, 10)
+    ),
+
+    # ------------------------------------------------------------------
+    # 3. MEDIAN AGE OF HOUSEHOLD / HOUSING STOCK (Theme 6, Table 2)
+    # Permanent private households by year built (excludes T6_2_NSH Not Stated).
+    # Subtract interpolated year built from Census year 2022 to get building age.
+    # ------------------------------------------------------------------
+    median_year_built = calc_grouped_median(
+      counts = c(
+        T6_2_PRE19H, T6_2_19_45H, T6_2_46_60H, T6_2_61_70H, T6_2_71_80H,
+        T6_2_81_90H, T6_2_91_00H, T6_2_01_10H, T6_2_11_15H, T6_2_16LH
+      ),
+      lower = c(1900, 1919, 1946, 1961, 1971, 1981, 1991, 2001, 2011, 2016),
+      upper = c(1919, 1946, 1961, 1971, 1981, 1991, 2001, 2011, 2016, 2022)
+    ),
+    median_hh_age = 2022 - median_year_built
+  ) %>%
+  ungroup() %>%
+  mutate(
+    # ------------------------------------------------------------------
+    # 4. NATIVITY / BIRTHPLACE (Theme 2, Table 1)
+    # Usually resident population by place of birth
+    # ------------------------------------------------------------------
+    # % born in Ireland
+    pct_born_ireland = (T2_1IEBP / T2_1TBP) * 100,
+
+    # % born in the EU outside Ireland
+    # Note: Poland (T2_1PLBP) is broken out separately from Other EU27 (T2_1EUBP)
+    pct_born_eu_ex_ie = ((T2_1PLBP + T2_1EUBP) / T2_1TBP) * 100,
+
+    # ------------------------------------------------------------------
+    # 5. RELIGION (Theme 2, Table 4)
+    # Population by religion
+    # ------------------------------------------------------------------
+    # % Catholic
+    pct_catholic = (T2_4CA / T2_4T) * 100,
+
+    # % No religion
+    pct_no_religion = (T2_4NR / T2_4T) * 100,
+
+    # ------------------------------------------------------------------
+    # 6. IRISH LANGUAGE (Theme 3, Table 1)
+    # Population aged 3 years and over by ability to speak Irish
+    # ------------------------------------------------------------------
+    # % aged 3+ who can speak Irish
+    pct_speak_irish = (T3_1YES / T3_1T) * 100,
+
+    # ------------------------------------------------------------------
+    # 7. HOME OWNERSHIP (Theme 6, Table 3)
+    # Permanent private households by type of occupancy
+    # ------------------------------------------------------------------
+    # % owned with mortgage/loan (T6_3_OMLH) or owned outright (T6_3_OOH)
+    pct_home_ownership = ((T6_3_OMLH + T6_3_OOH) / T6_3_TH) * 100,
+
+    # ------------------------------------------------------------------
+    # 8. AT WORK BY SEX (Theme 8, Table 1)
+    # Population aged 15 years and over by principal economic status and sex
+    # ------------------------------------------------------------------
+    # % of males aged 15+ who are at work
+    pct_at_work_male = (T8_1_WM / T8_1_TM) * 100,
+
+    # % of females aged 15+ who are at work
+    pct_at_work_female = (T8_1_WF / T8_1_TF) * 100,
+
+    # ------------------------------------------------------------------
+    # 9. EDUCATIONAL ATTAINMENT (Theme 10, Table 4)
+    # Population aged 15+ by highest level of education completed (Total sex)
+    # ------------------------------------------------------------------
+    # % with upper secondary
+    pct_edu_upper_sec = (T10_4_UST / T10_4_TT) * 100,
+
+    # % with technical or vocational qualification
+    pct_edu_tech_voc = (T10_4_TVT / T10_4_TT) * 100,
+
+    # % with bachelor's degree (Ordinary bachelor/national diploma +
+    # Honours bachelor/professional qualification or both)
+    pct_edu_bachelors = ((T10_4_ODNDT + T10_4_HDPQT) / T10_4_TT) * 100,
+
+    # % with postgraduate diploma/degree or doctorate (Ph.D) or higher
+    pct_edu_postgrad_phd = ((T10_4_PDT + T10_4_DT) / T10_4_TT) * 100,
+
+    # ------------------------------------------------------------------
+    # 10. COMMUTING TO WORK (Theme 11, Table 1 & Table 3)
+    # ------------------------------------------------------------------
+    # % using a car (driver or passenger) to commute to work
+    pct_commute_car = ((T11_1_CDW + T11_1_CPW) / T11_1_TW) * 100,
+
+    # % using a bicycle to commute to work
+    pct_commute_bike = (T11_1_BIW / T11_1_TW) * 100,
+
+    # % using public transit (Train/DART/LUAS + Bus/minibus/coach) to work
+    pct_commute_transit = ((T11_1_TDLW + T11_1_BUW) / T11_1_TW) * 100,
+
+    # % with a commute time under 15 minutes
+    # Note: Theme 11 Table 3 covers work, school, and college combined
+    pct_commute_15min_less = (T11_3_D1 / T11_3_T) * 100,
+
+    # ------------------------------------------------------------------
+    # 11. CAR OWNERSHIP & BROADBAND (Theme 15, Table 1 & Table 2)
+    # ------------------------------------------------------------------
+    # % of households with no motor car
+    pct_no_car = (T15_1_NC / T15_1_TC) * 100,
+
+    # % of households with broadband internet connection
+    pct_broadband = (T15_2_BB / T15_2_T) * 100
+  ) %>%
+  mutate(ed_id=str_to_upper(str_remove_all(GUID, "-"))) %>%
+  select(ed_id,GUID:GEOGDESC,median_age:pct_broadband) 
+```
+
+Map out a few variables
+
+```{r}
+saps_sf<-ireland_ed %>%
+  inner_join(inc_df %>%
+               rename(hh_inc_2022=`2022`) %>%
+               select(ed_id,hh_inc_2022)) %>%
+  inner_join(saps_derived) 
+
+tm_shape(saps_sf) +
+  tm_polygons(
+    fill = "hh_inc_2022",
+    fill.scale = tm_scale_intervals(style = "fisher"),
+    col_alpha = 0
+  ) +
+  tm_shape(ireland_cty)+
+    tm_borders()
+
+st_write(saps_sf,"data/saps_demographic.gpkg",delete_dsn=T)
+```
+
+
+# Climate data
+
+```{r}
+library(terra)
+library(purrr)
+
+# Programmatic base URL for Met Éireann monthly grids (latest release)
+base_url <- "https://clidata.met.ie/cli/grids/latest/"
+
+# Helper function: download a decade of monthly CSV grids for one variable
+# and return a 12-layer SpatRaster of monthly averages (Jan–Dec)
+get_decade_monthly_avg <- function(var_code, years, crs = "EPSG:29903") {
+  yearly_rasts <- map(years, function(yr) {
+    url <- paste0(base_url, var_code, "_mon_grid_", yr, ".csv")
+    df <- read_csv(url, show_col_types = FALSE)
+    r <- rast(as.data.frame(df), type = "xyz", crs = crs)
+    stopifnot(nlyr(r) == 12)
+    r
+  })
+
+  decade_stack <- rast(yearly_rasts)
+  month_idx <- rep(1:12, times = length(years))
+  monthly_avg <- tapp(decade_stack, index = month_idx, fun = "mean", na.rm = TRUE)
+  names(monthly_avg) <- month.abb
+  monthly_avg
+}
+
+# Define the two 10-year periods
+period_1 <- 1961:1970
+period_2 <- 2016:2025
+
+# Met Éireann variable prefixes:
+# "rr" = rainfall, "tx" = max temperature, "tn" = min temperature
+# (Note: Verify the exact filenames in clidata.met.ie if tx/tn differ slightly)
+
+# --- 1961-1970 Monthly Averages ---
+rr_1961_1970 <- get_decade_monthly_avg("rr", period_1)
+tx_1961_1970 <- get_decade_monthly_avg("tx", period_1)
+tn_1961_1970 <- get_decade_monthly_avg("tn", period_1)
+
+# --- 2016-2025 Monthly Averages ---
+rr_2016_2025 <- get_decade_monthly_avg("rr", period_2)
+tx_2016_2025 <- get_decade_monthly_avg("tx", period_2)
+tn_2016_2025 <- get_decade_monthly_avg("tn", period_2)
+
+# Quick example: plot July (layer 7) max temperature change (2016-2025 minus 1961-1970)
+tx_july_diff <- tx_2016_2025[["Jul"]] - tx_1961_1970[["Jul"]]
+plot(tx_july_diff, main = "July Mean Max Temp Change (°C): 2016–2025 vs 1961–1970")
+
+
+# Inspect column names (typically Easting/Northing or lon/lat + Jan..Dec or month)
+names(rain_df)
+head(rain_df)
+
+
+map<-terra::rast(rain_df,type = "xyz")
+plot(map[[3]])
+```
+
+
+
